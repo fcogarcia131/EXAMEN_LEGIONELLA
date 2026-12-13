@@ -130,7 +130,7 @@
 
     .meta-grid {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 1fr;
       gap: 14px;
       margin-bottom: 16px;
     }
@@ -560,10 +560,6 @@
           <label for="operario">Nombre y apellidos del operario (obligatorio)</label>
           <input type="text" id="operario" required aria-required="true" placeholder="Escribe tu nombre completo..." />
           <p style="color: var(--muted); font-size: 0.85rem; margin: 6px 0 0;">Sin nombre no se podrá finalizar ni enviar el examen. Al finalizar, tu resultado se registrará automáticamente con este nombre.</p>
-        </div>
-        <div class="field">
-          <label for="fecha">Fecha</label>
-          <input type="date" id="fecha" />
         </div>
       </div>
 
@@ -1028,11 +1024,6 @@
     let timeUp = false;
     let resultadoEnviado = false;
 
-    function initDate() {
-      const d = new Date();
-      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      document.getElementById("fecha").value = today;
-    }
 
     function formatTime(totalSec) {
       const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
@@ -1250,10 +1241,7 @@
       document.getElementById("finishBox").style.display = "none";
 
       const operario = document.getElementById("operario").value.trim();
-      const fecha = document.getElementById("fecha").value;
-      document.getElementById("operarioSummary").textContent = operario
-        ? `Operario: ${operario} · Fecha: ${fecha}`
-        : `Fecha: ${fecha}`;
+      document.getElementById("operarioSummary").textContent = `Operario: ${operario}`;
 
       const badge = document.getElementById("gradeBadge");
       badge.textContent = qual.label;
@@ -1337,7 +1325,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    initDate();
     renderQuiz();
     prepareTimer();
   </script>
