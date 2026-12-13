@@ -536,9 +536,9 @@
 
       <div class="meta-grid">
         <div class="field">
-          <label for="operario">Nombre y apellidos del operario</label>
-          <input type="text" id="operario" placeholder="Escribe tu nombre completo..." />
-          <p style="color: var(--muted); font-size: 0.85rem; margin: 6px 0 0;">Al finalizar, tu resultado se registrará automáticamente con este nombre.</p>
+          <label for="operario">Nombre y apellidos del operario (obligatorio)</label>
+          <input type="text" id="operario" required aria-required="true" placeholder="Escribe tu nombre completo..." />
+          <p style="color: var(--muted); font-size: 0.85rem; margin: 6px 0 0;">Sin nombre no se podrá finalizar ni enviar el examen. Al finalizar, tu resultado se registrará automáticamente con este nombre.</p>
         </div>
         <div class="field">
           <label for="fecha">Fecha</label>
@@ -552,6 +552,7 @@
           <li>El examen consta de <strong>30 preguntas</strong> tipo test divididas en 4 bloques. Tiempo: <strong>45 minutos</strong>, que empiezan a contar al responder la primera pregunta, no al abrir la página.</li>
           <li>Cada acierto suma <strong>1 punto</strong>. Las respuestas incorrectas y en blanco valen <strong>0 puntos</strong>.</li>
           <li>Al pulsar una opción, la <strong>respuesta correcta se marcará en verde</strong>. La <strong>nota final de 0 a 10</strong> se calculará al finalizar el examen.</li>
+          <li><strong>Es obligatorio escribir tu nombre y apellidos.</strong> Sin nombre no se podrá finalizar ni enviar el examen, y no se mostrará la nota.</li>
         </ul>
       </div>
     </section>
@@ -1003,6 +1004,7 @@
     let timerInterval = null;
     let timerStarted = false;
     let examFinished = false;
+    let timeUp = false;
     let resultadoEnviado = false;
 
     function initDate() {
@@ -1051,6 +1053,7 @@
         } else {
           clearInterval(timerInterval);
           document.getElementById("timerDisplay").textContent = "⏱ Tiempo agotado";
+          timeUp = true;
           finishExam(true);
         }
       }, 1000);
@@ -1098,7 +1101,7 @@
     }
 
     function selectOption(qId, selectedIdx) {
-      if (examFinished || userAnswers[qId] !== undefined) return;
+      if (examFinished || timeUp || userAnswers[qId] !== undefined) return;
       startTimer();
 
       const q = questions.find((item) => item.id === qId);
@@ -1154,7 +1157,10 @@
 
       const nombreOperario = document.getElementById("operario").value.trim();
       if (!nombreOperario) {
-        alert("Escribe tu nombre y apellidos antes de finalizar, para que el resultado quede registrado.");
+        if (timeUp) {
+          document.getElementById("finishHint").textContent = "Tiempo agotado. Escribe tu nombre y apellidos arriba y pulsa el botón para finalizar y enviar el examen.";
+        }
+        alert("Es obligatorio escribir tu nombre y apellidos. Sin nombre no se puede finalizar ni enviar el examen, y no se mostrará la nota.");
         document.getElementById("operario").focus();
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -1297,6 +1303,7 @@
       }
       userAnswers = {};
       examFinished = false;
+      timeUp = false;
       resultadoEnviado = false;
       document.getElementById("registroEstado").textContent = "";
       document.getElementById("topGradePill").style.display = "none";
